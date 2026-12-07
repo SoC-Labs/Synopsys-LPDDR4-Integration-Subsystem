@@ -41,7 +41,11 @@ assign apb_wr_sel[5] = ((paddr[4:2]==3'h5)&apb_write_en) ? 1'b1: 1'b0;
 
 always @(posedge pclk or negedge presetn) begin
     if(~presetn)
-        ddrphy_reset <= 1'b0;
+        ddrphy_reset <= 1'b1;     // PHY held in reset (2026-12-01, MegaSoC 015): with PwrOk
+                                  // also cleared, a subsystem reset reaches the PHY as its
+                                  // defined cold reset (Reset=1, PwrOk=0, I/O bumps forced
+                                  // inactive). Was 1'b0: PwrOk removed with Reset deasserted.
+                                  // Firmware writes Reset=1 first anyway, so init is unchanged.
     else begin
         if(apb_wr_sel[0]) begin
             ddrphy_reset <= pwdata[0];
